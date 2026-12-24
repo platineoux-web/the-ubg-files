@@ -1,1 +1,30 @@
-temp
+<!doctype html>
+<meta name="viewport" content="width=device-width">
+<form id="bar">
+  <input id="domain" placeholder="example.com" required>
+  <button>Open</button>
+</form>
+<p id="out"></p>
+
+<script>
+  document.getElementById('bar').addEventListener('submit', async e => {
+    e.preventDefault();
+    const out = document.getElementById('out');
+    const name = document.getElementById('domain').value.trim()
+      .replace(/^https?:\/\//i, '').split('/')[0];
+    const tab = window.open('', '_blank');   // open early to avoid popup blocking
+    if (tab) tab.opener = null;
+
+    try {
+      const res = await fetch('https://dns.google/resolve?type=A&name=' +
+        encodeURIComponent(name));
+      const data = await res.json();
+      const ip = data.Answer.find(a => a.type === 1).data;
+      out.textContent = name + ' → ' + ip;
+      if (tab) tab.location = 'https://' + ip;
+    } catch {
+      if (tab) tab.close();
+      out.textContent = 'Could not find an IP for that domain.';
+    }
+  });
+</script>mp
